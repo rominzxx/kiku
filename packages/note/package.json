@@ -35,7 +35,8 @@
     "package": "vite-node ./script/package.ts",
     "plugin:symlink": "vite-node ./script/plugin.ts symlink",
     "plugin:copy": "vite-node ./script/plugin.ts copy",
-    "update-tailwind-property": "node ./script/update-tailwind-property.ts"
+    "update-tailwind-property": "node ./script/update-tailwind-property.ts",
+    "ngm-templates": "vite-node ./script/ngm-templates.ts"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
