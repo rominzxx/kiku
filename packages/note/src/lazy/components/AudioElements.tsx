@@ -4,6 +4,7 @@ import { useAnkiFieldContext } from "#/src/contexts/AnkiFieldsContext";
 import { useConfigContext } from "#/src/contexts/ConfigContext";
 import { useFieldGroupContext } from "#/src/contexts/FieldGroupContext";
 import { useGeneralContext } from "#/src/contexts/GeneralContext";
+import { escapeAttr, parseSentenceVideo } from "#/src/lib/sentence-video";
 
 function AudioTag(props: { text: string }) {
   // Find all `[sound:filename.mp3]` occurrences
@@ -29,6 +30,14 @@ export function AudioElements() {
   const { $group } = useFieldGroupContext();
   const { $config } = useConfigContext();
   const { logger, isAnkiDroidOldStudyScreen } = useGeneralContext();
+  // A SentenceVideo card has no `[sound:]` sentence audio (Anki would autoplay it under the
+  // clip); its audio comes as an `<audio>` from the SentenceVideo field instead.
+  const $sentenceAudioHtml = createMemo(() => {
+    const field = $group().sentenceAudioField;
+    if (field.trim()) return field;
+    const audioSrc = parseSentenceVideo($ankiFields.SentenceVideo ?? "")?.audioSrc;
+    return audioSrc ? `<audio src="${escapeAttr(audioSrc)}" preload="none"></audio>` : field;
+  });
   const hiddenStyle = {
     width: "0",
     height: "0",
@@ -38,7 +47,7 @@ export function AudioElements() {
 
   createEffect(
     on(
-      () => $group().sentenceAudioField,
+      () => $sentenceAudioHtml(),
       () => {
         const anchors = $card.sentenceAudioRef?.querySelectorAll("a");
         const audios = $card.sentenceAudioRef?.querySelectorAll("audio");
@@ -110,7 +119,7 @@ export function AudioElements() {
       <div
         style={hiddenStyle}
         ref={(ref) => $setCard("sentenceAudioRef", ref)}
-        innerHTML={$isRootAnkiFields() ? $group().sentenceAudioField : undefined}
+        innerHTML={$isRootAnkiFields() ? $sentenceAudioHtml() : undefined}
       >
         {!$isRootAnkiFields() && <AudioTag text={$group().sentenceAudioField} />}
       </div>

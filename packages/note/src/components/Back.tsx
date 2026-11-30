@@ -1,8 +1,10 @@
-import { createEffect, createMemo, lazy, Match, on, onMount, Switch } from "solid-js";
+import { createEffect, createMemo, lazy, Match, on, onMount, Show, Switch } from "solid-js";
 import { isServer } from "solid-js/web";
 import { CardStoreContextProvider, useCardContext } from "#/src/contexts/CardContext";
 import type { DatasetProp } from "#/src/lib/config";
 import { isNsfw } from "#/src/lib/util";
+import { parseSentenceVideo } from "#/src/lib/sentence-video";
+import { parseHtml } from "#/src/lib/dom";
 import { useLoadPlugin } from "#/src/hooks/plugin";
 import { useNavigationTransition } from "#/src/hooks/transition";
 import { FieldGroupPaginationSection } from "./FieldGroupPaginationSection";
@@ -22,6 +24,9 @@ const Lazy = {
   BackFooter: lazy(async () => ({ default: (await import("#/src/lazy")).BackFooter })),
   AudioButtons: lazy(async () => ({ default: (await import("#/src/lazy")).AudioButtons })),
   AudioElements: lazy(async () => ({ default: (await import("#/src/lazy")).AudioElements })),
+  SentenceVideoPlayer: lazy(async () => ({
+    default: (await import("#/src/lazy")).SentenceVideoPlayer,
+  })),
   PictureModal: lazy(async () => ({ default: (await import("#/src/lazy")).PictureModal })),
   BackBody: lazy(async () => ({ default: (await import("#/src/lazy")).BackBody })),
   Pitches: lazy(async () => ({ default: (await import("#/src/lazy")).Pitches })),
@@ -37,6 +42,17 @@ export function Back(props: { onExitNested?: () => void }) {
   const { navigateBack } = useNavigationTransition();
   const { $card, $setCard, nested } = useCardContext();
   const { $ankiFields, $isInitialAnkiFields } = useAnkiFieldContext();
+  // The SentenceVideo clip replaces the picture on the back; the picture becomes its poster.
+  const $sentenceVideo = createMemo(() =>
+    isServer ? null : parseSentenceVideo($ankiFields.SentenceVideo ?? ""),
+  );
+  const $posterSrc = createMemo(() =>
+    isServer
+      ? ""
+      : (parseHtml($ankiFields.Picture ?? "")
+          .querySelector("img")
+          ?.getAttribute("src") ?? ""),
+  );
   const loadPlugin = useLoadPlugin();
   const { logger } = useGeneralContext();
   usePitch();
@@ -133,7 +149,11 @@ export function Back(props: { onExitNested?: () => void }) {
                   )}
                 </div>
               </div>
-              <PictureSection />
+              <Show when={$card.ready && $sentenceVideo()} fallback={<PictureSection />}>
+                {(video) => (
+                  <Lazy.SentenceVideoPlayer videoSrc={video().videoSrc} poster={$posterSrc()} />
+                )}
+              </Show>
             </div>
             {$card.ready && <FieldGroupPaginationSection />}
           </div>

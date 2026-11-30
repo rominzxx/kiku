@@ -41,8 +41,9 @@ This file is auto-generated. Any manual changes will be lost on save.
 <template id="anki-fields">
   {{#IsAudioCard}}
   <template data-field="ExpressionAudio"></template>
-  <template data-field="SentenceAudio">{{SentenceAudio}}</template>
-  {{/IsAudioCard}} {{^IsAudioCard}}
+  {{^SentenceVideo}}<template data-field="SentenceAudio">{{SentenceAudio}}</template
+  >{{/SentenceVideo}} {{#SentenceVideo}}<template data-field="SentenceAudio"></template
+  >{{/SentenceVideo}} {{/IsAudioCard}} {{^IsAudioCard}}
   <template data-field="ExpressionAudio"></template>
   <template data-field="SentenceAudio"></template>
   {{/IsAudioCard}}
@@ -57,6 +58,7 @@ This file is auto-generated. Any manual changes will be lost on save.
   <template data-field="Sentence">{{Sentence}}</template>
   <template data-field="SentenceFurigana">{{SentenceFurigana}}</template>
   <template data-field="SentenceTranslation">{{SentenceTranslation}}</template>
+  <template data-field="SentenceVideo">{{SentenceVideo}}</template>
   <template data-field="Picture">{{Picture}}</template>
   <template data-field="Glossary">{{Glossary}}</template>
   <template data-field="Hint">{{Hint}}</template>

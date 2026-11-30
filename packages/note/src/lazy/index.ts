@@ -1,6 +1,7 @@
 export { AnkiMobileDebug } from "./components/AnkiMobileDebug";
 export { AudioButtons } from "./components/AudioButtons";
 export { AudioElements } from "./components/AudioElements";
+export { SentenceVideoPlayer } from "./components/SentenceVideoPlayer";
 export { BackBody } from "./components/BackBody";
 export { BackFooter } from "./components/BackFooter";
 export { CardEnd } from "./components/CardEnd";
